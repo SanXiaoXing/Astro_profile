@@ -69,7 +69,7 @@ const friendLinksZh = [
     description: '何妨吟啸且徐行',
   },
   {
-    avatar: 'https://www.randomjin.top/assets/logo.png',
+    avatar: 'https://img.randomjin.top/logo/logo.png',
     name: '今斤',
     link: 'https://www.randomjin.top/',
     description: '吾日三省吾身，今日几斤？',
