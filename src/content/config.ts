@@ -21,6 +21,7 @@ const blog = defineCollection({
 		updatedDate: z.coerce.date().optional(),
 		heroImage: z.string().optional(),
 		author: z.string().optional(),
+		creation: z.enum(['original', 'aigc', 'ai-assisted']).default('original'),
 		tags: z.array(z.string()).default([]).transform(removeDuplicates),
 		categories: z.array(z.string()).default([]).transform(removeDuplicates),
 	}),
@@ -46,6 +47,7 @@ export const collections = {
 			title: z.string(),
 			date: z.coerce.date(),
 			draft: z.boolean().default(false),
+			article: z.string().optional(),
 		}),
 	}),
 };
@@ -56,12 +58,9 @@ export async function getBlogPosts() {
 	return posts.map((post) => {
 		const fileName = post.id.split('/').pop(); // 提取文件名称部分
         const datePart = fileName?.split('.')[0]; // 获取日期部分
-		const blog_slug = post.slug.split('/')[0];
 		return {
 			...post,
-			blog_slug,
-			fileName: datePart,
-			title: post.data.title
+			fileName: datePart
 		}
 	})
 }
