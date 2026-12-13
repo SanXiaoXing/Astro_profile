@@ -78,18 +78,30 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
     const width = summary.offsetWidth;
     const height = summary.offsetHeight;
     if (!wasOpen) {
-      Object.assign(surface.style, { width: `${width}px`, height: `${height}px`, borderRadius: '8px', transform: 'translateY(0px)' });
-      panel.style.opacity = '0';
+      Object.assign(surface.style, { width: `${width}px`, height: `${height}px`, borderRadius: '12px' });
+      Object.assign(panel.style, { opacity: '0', transform: 'translateY(-10px)' });
     }
     const immediate = instant || reduceMotion.matches;
-    // Animate only the absolute background: links never scale and the nav never reflows.
+    // Only the background changes size, keeping link text undistorted.
     const shape = animate(surface, {
       width: `${open ? panel.offsetWidth : width}px`,
       height: `${open ? panel.offsetHeight : height}px`,
-      transform: `translateY(${open ? panel.offsetTop : 0}px)`,
-      borderRadius: open ? '16px' : '8px',
-    }, immediate ? { duration: 0 } : { easing: spring({ stiffness: 500, damping: 38, mass: 1 }) });
-    animate(panel, { opacity: open ? 1 : 0 }, { duration: immediate ? 0 : open ? 0.18 : 0.12 });
+      y: open ? panel.offsetTop : 0,
+      borderRadius: open ? '18px' : '12px',
+    }, immediate ? { duration: 0 } : open ? {
+      // Let the bottom edge stretch first, then let the sides catch up.
+      easing: spring({ stiffness: 520, damping: 25 }),
+      width: { easing: spring({ stiffness: 350, damping: 21 }) },
+      y: { easing: spring({ stiffness: 650, damping: 36 }) },
+    } : { easing: spring({ stiffness: 850, damping: 48 }) });
+    animate(panel, {
+      opacity: open ? 1 : 0,
+      transform: open ? 'translateY(0px)' : 'translateY(-10px)',
+    }, immediate ? { duration: 0 } : open ? {
+      delay: wasOpen ? 0 : 0.075,
+      duration: 0.2,
+      easing: [0.2, 0.8, 0.25, 1],
+    } : { duration: 0.075 });
     const finish = () => {
       if (versions.get(dropdown) !== version) return;
       if (!open) dropdown.open = false;
@@ -141,10 +153,19 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
     position: sticky;
     top: 0;
     padding: 0 1em;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  /* Keep the header blur separate so the menu can sample the page below it. */
+  header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     background: var(--glass-bg);
-    border-bottom: 1px solid var(--glass-border);
   }
 
   :global(html.light) header {
@@ -223,7 +244,7 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
   .nav-dropdown { position: relative; }
   .nav-dropdown > summary { position: relative; z-index: 2; }
   .nav-dropdown[open] { z-index: 3; }
-  .chevron { flex-shrink: 0; transition: transform 200ms var(--ease-out); }
+  .chevron { flex-shrink: 0; transition: transform 320ms cubic-bezier(0.3, 1.55, 0.45, 1); }
   details[open]:not([data-expanded="false"]) .chevron { transform: rotate(180deg); }
   details[open] > summary { color: var(--fontc); }
 
@@ -245,8 +266,18 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
     height: 100%;
     background: var(--menu-bg);
     border: 1px solid var(--menu-border);
-    border-radius: 16px;
+    border-radius: 18px;
     box-shadow: var(--menu-shadow);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .menu-surface {
+      background: linear-gradient(145deg, #ffffff14, transparent 55%),
+                  color-mix(in srgb, var(--menu-bg) 84%, transparent);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(22px) saturate(155%);
+      box-shadow: inset 0 1px 0 #ffffff38, var(--menu-shadow);
+    }
   }
 
   details:not([data-expanded]) .menu-surface { display: none; }
