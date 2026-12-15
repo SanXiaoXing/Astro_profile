@@ -14,10 +14,18 @@ test('default selection only uses months with content', () => {
   assert.equal(defaultPaperMonth([], '2026-10-22'), '')
 })
 import {
+  monthForYear,
   paperMonth,
   constrainPaper,
   layoutPapers,
 } from '../src/components/paper-fold/board.mjs'
+
+test('year changes keep the same month or choose the latest available month', () => {
+  const months = ['2026-11', '2026-09', '2025-12', '2025-09']
+  assert.equal(monthForYear(months, '2025', '2026-09'), '2025-09')
+  assert.equal(monthForYear(months, '2025', '2026-11'), '2025-12')
+  assert.equal(monthForYear([], '2025', ''), '')
+})
 
 test('month selection defaults to the current month and respects Shanghai month boundaries', () => {
   assert.equal(paperMonth('2026-09-30T16:00:00Z'), '2026-10')

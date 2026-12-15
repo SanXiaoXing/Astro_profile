@@ -10,6 +10,9 @@ test('built paper keeps metadata inside the reader and months in inert templates
   )
   for (const pattern of [
     /<paper-board\b[^>]*>/,
+    /<button[^>]*value="year"[^>]*aria-pressed="false"[^>]*>按年/,
+    /<button[^>]*value="month"[^>]*aria-pressed="true"[^>]*>按月/,
+    /<select[^>]*aria-label="筛选年份"/,
     /<select[^>]*aria-label="筛选月份"/,
     /<option[^>]*value="\d{4}-\d{2}"/,
     /<template[^>]*data-month="\d{4}-\d{2}"/,
@@ -30,4 +33,6 @@ test('built paper keeps metadata inside the reader and months in inert templates
     ...html.matchAll(/<template\b[^>]*data-month="(\d{4}-\d{2})"/g),
   ].map((match) => match[1])
   assert.deepEqual(monthOptions, monthTemplates)
+  const years = [...html.matchAll(/<option\b[^>]*value="(\d{4})"/g)].map((match) => match[1])
+  assert.deepEqual(years, [...new Set(monthTemplates.map((month) => month.slice(0, 4)))])
 })

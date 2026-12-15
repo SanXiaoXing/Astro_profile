@@ -3,6 +3,11 @@ export function defaultPaperMonth(months, date = new Date()) {
   return months.includes(current) ? current : months[0] || ''
 }
 
+export function monthForYear(months, year, previous) {
+  const preferred = year + previous.slice(4)
+  return months.includes(preferred) ? preferred : months.find((month) => month.startsWith(year + '-')) || ''
+}
+
 export function paperMonth(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en', {
     timeZone: 'Asia/Shanghai',

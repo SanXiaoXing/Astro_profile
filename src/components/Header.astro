@@ -24,9 +24,9 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
         <div class="menu-surface" aria-hidden="true"></div>
         <div class="dropdown-panel">
           {blogLinks.map(({ href, label }) => (
-            <a href={href} class:list={{ active: isWithin(href) }} aria-current={pathname === href ? "page" : undefined}>{label}</a>
+            <a href={href} class:list={{ active: isWithin(href) }} aria-current={pathname === href ? "page" : undefined}><span>{label}</span></a>
           ))}
-          <a href="/rss.xml" data-umami-event="Button-rss">RSS 订阅</a>
+          <a href="/rss.xml" data-umami-event="Button-rss"><span>RSS 订阅</span></a>
         </div>
       </details>
       <details class="nav-dropdown">
@@ -36,8 +36,8 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
         </summary>
         <div class="menu-surface" aria-hidden="true"></div>
         <div class="dropdown-panel">
-          <a href="/mastodon" class:list={{ active: isWithin("/mastodon") }} aria-current={pathname === "/mastodon" ? "page" : undefined}>嘟文</a>
-          <a href="/papers" class:list={{ active: isWithin("/papers") }} aria-current={pathname === "/papers" ? "page" : undefined}>纸团</a>
+          <a href="/mastodon" class:list={{ active: isWithin("/mastodon") }} aria-current={pathname === "/mastodon" ? "page" : undefined}><span>嘟文</span></a>
+          <a href="/papers" class:list={{ active: isWithin("/papers") }} aria-current={pathname === "/papers" ? "page" : undefined}><span>纸团</span></a>
         </div>
       </details>
       <a href="/friends" class:list={["nav-item", { active: isWithin("/friends") }]} aria-current={pathname === "/friends" ? "page" : undefined}>友链</a>
@@ -77,12 +77,25 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
     panel.inert = !open;
     const width = summary.offsetWidth;
     const height = summary.offsetHeight;
+    const folded = 'translateY(-10px) scaleX(0.55)';
     if (!wasOpen) {
       Object.assign(surface.style, { width: `${width}px`, height: `${height}px`, borderRadius: '12px' });
-      Object.assign(panel.style, { opacity: '0', transform: 'translateY(-10px)' });
+      Object.assign(panel.style, { opacity: '0', transform: folded });
     }
     const immediate = instant || reduceMotion.matches;
-    // Only the background changes size, keeping link text undistorted.
+    // Stretch each label independently of its row highlight.
+    if (!wasOpen || immediate) {
+      panel.querySelectorAll('a > span').forEach((label, index) => {
+        label.getAnimations().forEach(animation => animation.cancel());
+        if (immediate) return;
+        label.animate([
+          { transform: 'translateY(-55%) scale(0.9, 0.65)', filter: 'blur(4px)', opacity: 0 },
+          { transform: 'translateY(-18%) scale(0.94, 1.32)', filter: 'blur(2px)', opacity: 1, offset: 0.25 },
+          { transform: 'translateY(3%) scale(1.02, 0.95)', filter: 'blur(0px)', offset: 0.65 },
+          { transform: 'none', filter: 'none', opacity: 1 },
+        ], { delay: 50 + index * 30, duration: 200, easing: 'ease-out', fill: 'backwards' });
+      });
+    }
     const shape = animate(surface, {
       width: `${open ? panel.offsetWidth : width}px`,
       height: `${open ? panel.offsetHeight : height}px`,
@@ -96,7 +109,7 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
     } : { easing: spring({ stiffness: 850, damping: 48 }) });
     animate(panel, {
       opacity: open ? 1 : 0,
-      transform: open ? 'translateY(0px)' : 'translateY(-10px)',
+      transform: open ? 'translateY(0px) scaleX(1)' : folded,
     }, immediate ? { duration: 0 } : open ? {
       delay: wasOpen ? 0 : 0.075,
       duration: 0.2,
@@ -251,6 +264,7 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
   .dropdown-panel {
     position: absolute;
     top: calc(100% + 0.65rem);
+    transform-origin: top left;
     left: 0;
     width: 160px;
     z-index: 1;
@@ -291,6 +305,7 @@ const blogActive = blogLinks.some(({ href }) => isWithin(href));
   }
 
   .dropdown-panel a { display: block; padding: 0.65rem 0.8rem; white-space: nowrap; color: var(--menu-text); }
+  .dropdown-panel a > span { display: block; width: fit-content; transform-origin: 30% top; }
   .theme-toggle-wrapper { display: flex; align-items: center; gap: 0.4rem; margin-left: 0.6rem; }
 
   .travellings-link {

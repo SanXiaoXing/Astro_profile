@@ -1,4 +1,5 @@
-import { defaultPaperMonth, constrainPaper, layoutPapers } from './board.mjs'
+import { animate, spring } from 'motion'
+import { defaultPaperMonth, monthForYear, constrainPaper, layoutPapers } from './board.mjs'
 
 class PaperBoard extends HTMLElement {
   connectedCallback() {
@@ -6,20 +7,14 @@ class PaperBoard extends HTMLElement {
     this.controller = new AbortController()
     const options = { signal: this.controller.signal }
     this.board = this.querySelector('.paper-board')
-    this.input = this.querySelector('select')
+    this.yearInput = this.querySelector('select[name="year"]')
+    this.input = this.querySelector('select[name="month"]')
+    const months = Array.from(this.input.options, (option) => option.value).filter(Boolean)
     this.count = this.querySelector('[data-paper-count]')
     this.empty = this.querySelector('[data-paper-empty]')
     this.positions = new Map()
-    this.input.value = defaultPaperMonth(
-      Array.from(this.input.options, (option) => option.value).filter(Boolean),
-    )
-    this.input.addEventListener(
-      'change',
-      () => {
-        this.selectMonth(this.input.value)
-      },
-      options,
-    )
+    this.yearInput.addEventListener('change', () => this.selectPeriod(this.yearInput.value), options)
+    this.input.addEventListener('change', () => this.selectPeriod(this.input.value), options)
     this.board.addEventListener(
       'pointerdown',
       (event) => {
@@ -105,8 +100,9 @@ class PaperBoard extends HTMLElement {
     const paperId = new URL(window.location.href).searchParams.get('paper')
     const matchingTemplate = paperId && Array.from(this.querySelectorAll('template[data-month]'))
       .find((template) => Array.from(template.content.querySelectorAll('paper-fold')).some((paper) => paper.dataset.paperId === paperId))
-    if (matchingTemplate) this.input.value = matchingTemplate.dataset.month
-    this.selectMonth(this.input.value)
+    this.input.value = matchingTemplate?.dataset.month ?? defaultPaperMonth(months)
+    this.selectPeriod(this.input.value)
+    this.bindMode(options, months)
     if (matchingTemplate) {
       const paper = Array.from(this.board.querySelectorAll('paper-fold')).find((item) => item.dataset.paperId === paperId)
       const trigger = paper?.querySelector('.paper-fold-trigger')
@@ -115,21 +111,86 @@ class PaperBoard extends HTMLElement {
     }
   }
 
-  selectMonth(month) {
-    this.month = month
+  bindMode(options, months) {
+    const track = this.querySelector('.paper-mode')
+    const thumb = track.querySelector('.paper-thumb')
+    const buttons = track.querySelectorAll('button')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    let position = 1
+    let motion, drag
+    let dragged = false
+
+    // The middle of the track stretches the pill. Spring overshoot compresses it.
+    const draw = (x) => {
+      position = x
+      const stretch = reduced.matches ? 0 : 0.22 * Math.sin(Math.PI * x)
+      thumb.style.transform = `translateX(${x * 100}%) scale(${1 + stretch}, ${1 - stretch * 0.35})`
+    }
+    const settle = (monthly, instant = false) => {
+      const target = Number(monthly)
+      motion?.stop()
+      const start = position
+      if (instant || reduced.matches || start === target) draw(target)
+      else motion = animate((t) => draw(start + (target - start) * t), {
+        easing: spring({ stiffness: 520, damping: 25 }),
+      })
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === target)))
+      this.yearInput.parentElement.hidden = monthly
+      this.input.parentElement.hidden = !monthly
+      const period = monthly
+        ? monthForYear(months, this.yearInput.value, this.input.value)
+        : this.input.value.slice(0, 4)
+      if (period !== this.period) this.selectPeriod(period)
+    }
+    settle(true, true)
+    track.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return
+      dragged = false
+      const rect = track.getBoundingClientRect()
+      drag = { id: event.pointerId, x: event.clientX, center: rect.x + rect.width / 2, width: thumb.offsetWidth }
+      event.target.setPointerCapture(event.pointerId)
+    }, options)
+    track.addEventListener('pointermove', (event) => {
+      if (drag?.id !== event.pointerId) return
+      if (!dragged && Math.abs(event.clientX - drag.x) < 4) return
+      if (!dragged) {
+        motion?.stop()
+        dragged = true
+        track.dataset.dragging = ''
+      }
+      // Leave a little travel for the spring when released at either end.
+      const x = 0.5 + (event.clientX - drag.center) / drag.width
+      draw(Math.max(0.06, Math.min(0.94, x)))
+    }, options)
+    const end = (event) => {
+      if (drag?.id !== event.pointerId) return
+      drag = null
+      delete track.dataset.dragging
+      if (dragged) settle(event.type === 'pointerup' ? position >= 0.5 : !this.input.parentElement.hidden)
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      track.addEventListener(type, end, options)
+    track.addEventListener('click', (event) => {
+      if (dragged && event.detail) return
+      const button = event.target.closest('button')
+      if (button) settle(button.value === 'month', event.detail === 0)
+    }, options)
+    options.signal.addEventListener('abort', () => motion?.stop())
+  }
+
+  selectPeriod(period) {
+    this.yearInput.value = period.slice(0, 4)
+    if (period.length === 7) this.input.value = period
+    this.period = period
     this.drag = null
     this.suppressClick = false
-    const template = Array.from(
-      this.querySelectorAll('template[data-month]'),
-    ).find((item) => item.dataset.month === month)
-    this.board.replaceChildren(
-      ...(template ? [template.content.cloneNode(true)] : []),
-    )
+    const templates = Array.from(this.querySelectorAll('template[data-month]'))
+    this.board.replaceChildren(...templates
+      .filter((item) => period && item.dataset.month.startsWith(period))
+      .map((item) => item.content.cloneNode(true)))
     this.count.textContent = `${this.board.children.length} 张纸`
     this.empty.hidden = this.board.children.length !== 0
-    this.empty.textContent = month
-      ? `${month.replace('-', ' 年 ')} 月，还没有留下记忆。`
-      : '这里还没有留下记忆。'
+    this.empty.textContent = '这里还没有留下记忆。'
     this.arrange()
   }
 
@@ -138,7 +199,7 @@ class PaperBoard extends HTMLElement {
     const width = this.board.clientWidth
     const { height, positions } = layoutPapers(papers.length, width)
     this.board.style.height = `${height}px`
-    const saved = this.positions.get(this.month)
+    const saved = this.positions.get(this.period)
     papers.forEach((paper, index) => {
       const position = saved?.get(index)
       const point = position
@@ -156,10 +217,10 @@ class PaperBoard extends HTMLElement {
     const position = constrainPaper(x, y, width, height)
     paper.style.left = `${position.x}px`
     paper.style.top = `${position.y}px`
-    if (!this.positions.has(this.month))
-      this.positions.set(this.month, new Map())
+    if (!this.positions.has(this.period))
+      this.positions.set(this.period, new Map())
     this.positions
-      .get(this.month)
+      .get(this.period)
       .set(Array.from(this.board.children).indexOf(paper), {
         x: position.x / width,
         y: position.y / height,
