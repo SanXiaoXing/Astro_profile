@@ -18,6 +18,9 @@ test('article creation marks default to original and support AIGC', async () => 
     const build = spawnSync(process.execPath, ['node_modules/astro/astro.js', 'build', '--outDir', output], { encoding: 'utf8' });
     assert.equal(build.status, 0, build.stderr || build.stdout);
     const original = await readFile(path.join(output, 'blog/2024-06-21/index.html'), 'utf8');
+    assert.doesNotMatch(original, /MessageWithReactions|reaction-container|给个反应吧/);
+    assert.match(original, /class="random-container"/);
+    assert.match(original, /id="comment-toggle"/);
     const aigc = await readFile(path.join(output, 'blog/2099-01-01/index.html'), 'utf8');
     const assisted = await readFile(path.join(output, 'blog/2099-01-02/index.html'), 'utf8');
     const list = await readFile(path.join(output, 'blog/index.html'), 'utf8');

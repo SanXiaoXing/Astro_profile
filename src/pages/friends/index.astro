@@ -23,7 +23,7 @@ import { friendLinksZh, friendLinksInvalid } from '../../content/friendlinks/fri
         {friendLinksZh.map((link, i) => (
           <a href={link.link} target="_blank" class="friend-card group" data-umami-event="Button-toFriend" style={`--i:${i}`}>
             {link.tag && <span class="friend-tag">{link.tag}</span>}
-            <div class="relative shrink-0 h-[40px] w-[40px] sm:h-[46px] sm:w-[46px] rounded-full overflow-hidden bg-muted/40 ring-2 ring-[rgba(155,219,238,0.25)] shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-[width,height,opacity,margin,transform,box-shadow] duration-[var(--duration-slow)] ease-[var(--ease-out)] group-hover:h-0 group-hover:w-0 group-hover:opacity-0 group-hover:-mr-[0.875rem] group-hover:scale-0 group-hover:ring-[var(--hc)]">
+            <div class="relative shrink-0 h-[40px] w-[40px] sm:h-[46px] sm:w-[46px] rounded-full overflow-hidden bg-muted/40 ring-2 ring-[rgba(155,219,238,0.25)] shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-[width,height,opacity,margin,transform,box-shadow] [transition-duration:var(--duration-slow)] [transition-timing-function:var(--ease-out)] group-hover:h-0 group-hover:w-0 group-hover:opacity-0 group-hover:-mr-[0.875rem] group-hover:scale-0 group-hover:ring-[var(--hc)]">
               <img src={link.avatar} alt={link.name} onerror="this.src='/favicon.svg';" loading="lazy" class="block h-full w-full object-cover object-center !m-0 !p-0 transition-transform duration-300 group-hover:scale-105"/>
             </div>
             <div class="friend-info">

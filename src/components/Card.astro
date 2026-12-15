@@ -53,7 +53,7 @@ const { title, body, colSpan, rowSpan, href, colorText, variant = 'default' } = 
     ) : (
       <a href={href} class={`relative z-10 flex h-full w-full flex-col ${colorText || ''}`}>
         <SquareArrowOutUpRight
-          className="relative float-right h-6 text-muted-foreground/40 transition-[color,transform] duration-[var(--duration-base)] ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-primary"
+          className="relative float-right h-6 text-muted-foreground/40 transition-[color,transform] [transition-duration:var(--duration-base)] [transition-timing-function:var(--ease-out)] group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-primary"
           size={18}
         />
         {title && <h2 class="z-20 m-0 text-xl font-bold">{title}</h2>}

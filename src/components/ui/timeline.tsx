@@ -171,7 +171,7 @@ const TimelineItem = ({ item, index }: TimelineItemProps) => {
             transition={{ duration: reduceMotion ? 0.3 : 0.6, ease: "easeOut" }}
             className="w-full max-w-4xl"
           >
-            <div className="group relative bg-[var(--bgc-light)]/40 backdrop-blur-md border border-[var(--current-line)] hover:border-[var(--hc)]/50 p-6 md:p-8 lg:p-10 rounded-2xl transition-[transform,border-color,box-shadow] duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:shadow-[0_0_30px_rgba(155,219,238,0.15)] hover:-translate-y-1">
+            <div className="group relative bg-[var(--bgc-light)]/40 backdrop-blur-md border border-[var(--current-line)] hover:border-[var(--hc)]/50 p-6 md:p-8 lg:p-10 rounded-2xl transition-[transform,border-color,box-shadow] [transition-duration:var(--duration-slow)] [transition-timing-function:var(--ease-out)] hover:shadow-[0_0_30px_rgba(155,219,238,0.15)] hover:-translate-y-1">
               <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
                 <div>
                   <h4 className="font-bold text-2xl md:text-3xl text-[var(--fontc)] mb-2 tracking-tight">
@@ -205,7 +205,7 @@ const TimelineItem = ({ item, index }: TimelineItemProps) => {
                     </h5>
                     <ul className="space-y-3">
                       {task.details.map((detail, detailIndex) => (
-                        <li key={detailIndex} className="text-[var(--gray-light)] text-sm md:text-base leading-relaxed pl-4 relative before:content-[''] before:absolute before:left-0 before:top-2.5 before:w-1.5 before:h-1.5 before:bg-[var(--hc)]/40 hover:before:bg-[var(--orange)] hover:before:shadow-[0_0_8px_rgba(255,179,0,0.8)] before:transition-[background-color,box-shadow] before:duration-[var(--duration-base)] before:ease-[var(--ease-out)] before:rounded-sm">
+                        <li key={detailIndex} className="text-[var(--gray-light)] text-sm md:text-base leading-relaxed pl-4 relative before:content-[''] before:absolute before:left-0 before:top-2.5 before:w-1.5 before:h-1.5 before:bg-[var(--hc)]/40 hover:before:bg-[var(--orange)] hover:before:shadow-[0_0_8px_rgba(255,179,0,0.8)] before:transition-[background-color,box-shadow] before:[transition-duration:var(--duration-base)] before:[transition-timing-function:var(--ease-out)] before:rounded-sm">
                           {typeof detail === 'string' ? (
                             <span className="block hover:text-[var(--fontc)] transition-colors">{detail}</span>
                           ) : (
@@ -213,7 +213,7 @@ const TimelineItem = ({ item, index }: TimelineItemProps) => {
                               <strong className="font-medium text-[var(--fontc)] block">{detail.subtitle}</strong>
                               <ul className="space-y-2 pl-4 border-l border-[var(--current-line)]/50">
                                 {detail.subdetails?.map((subdetail, subIndex) => (
-                                  <li key={subIndex} className="relative before:content-[''] before:absolute before:-left-4 before:top-2.5 before:w-2 before:h-[1px] before:bg-[var(--hc)]/30 hover:before:bg-[var(--orange)] hover:text-[var(--fontc)] transition-[color] duration-[var(--duration-base)] ease-[var(--ease-out)]">
+                                  <li key={subIndex} className="relative before:content-[''] before:absolute before:-left-4 before:top-2.5 before:w-2 before:h-[1px] before:bg-[var(--hc)]/30 hover:before:bg-[var(--orange)] hover:text-[var(--fontc)] transition-[color] [transition-duration:var(--duration-base)] [transition-timing-function:var(--ease-out)]">
                                     {subdetail}
                                   </li>
                                 ))}
@@ -264,7 +264,7 @@ const TimelineItem = ({ item, index }: TimelineItemProps) => {
             {item.start} - {item.end}
           </motion.h3>
           
-          <div className="group relative bg-[var(--bgc-light)]/40 backdrop-blur-md border border-[var(--current-line)] hover:border-[var(--hc)]/50 p-6 rounded-2xl transition-[transform,border-color,box-shadow] duration-[var(--duration-slow)] ease-[var(--ease-out)] mt-2">
+          <div className="group relative bg-[var(--bgc-light)]/40 backdrop-blur-md border border-[var(--current-line)] hover:border-[var(--hc)]/50 p-6 rounded-2xl transition-[transform,border-color,box-shadow] [transition-duration:var(--duration-slow)] [transition-timing-function:var(--ease-out)] mt-2">
             <div className="flex flex-col mb-6">
               <h4 className="font-bold text-2xl text-[var(--fontc)] mb-2 tracking-tight">
                 {item.position}

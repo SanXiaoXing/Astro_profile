@@ -5,8 +5,6 @@ import Layout from "./Layout.astro";
 import Hr from"../components/Hr.astro";
 import Comments from"../components/Comments.astro"
 import Random from "../components/blog/utils/Randomblogs.astro"
-import { MessageWithReactions } from "../components/ui/reaction-chip";
-import { fetchBuildTimeCounts } from "../lib/reactions";
 import ChatBubbleOptimizer from "../components/ChatBubbleOptimizer.astro";
 import ImageViewer from "../components/blog/ImageViewer.astro";
 
@@ -15,10 +13,6 @@ type Props = CollectionEntry<"blog">["data"] & { relatedPapers?: { title: string
 const { title, description, pubDate, updatedDate, heroImage, tags, categories, comments, random, creation = 'original' } = Astro.props;
 const { relatedPapers = [] } = Astro.props;
 
-const postSlug = Astro.url.pathname;
-let initialCounts: Record<string, number> = {};
-
-initialCounts = await fetchBuildTimeCounts(postSlug);
 ---
 
 <Layout
@@ -123,15 +117,6 @@ initialCounts = await fetchBuildTimeCounts(postSlug);
         </div>
       </aside>
     )}
-
-    <div class="reaction-container">
-      <MessageWithReactions
-        client:visible
-        text="觉得这篇文章怎么样？给个反应吧！"
-        postSlug={postSlug}
-        initialCounts={initialCounts}
-      />
-    </div>
 
     {random !== false && (
       <div class="random-container">
@@ -412,24 +397,6 @@ initialCounts = await fetchBuildTimeCounts(postSlug);
       margin-top: 4rem;
       padding-top: 2rem;
       border-top: 1px solid rgba(133, 133, 168, 0.15);
-    }
-
-    .reaction-container {
-      margin-top: 4rem;
-      padding-top: 2rem;
-      display: flex;
-      justify-content: center;
-      position: relative;
-    }
-
-    .reaction-container::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 10%;
-      right: 10%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(155, 219, 238, 0.3), transparent);
     }
 
     @media (max-width: 640px) {
