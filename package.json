@@ -26,7 +26,6 @@
     "@expressive-code/plugin-collapsible-sections": "^0.35.3",
     "@expressive-code/plugin-line-numbers": "^0.35.3",
     "@microflash/remark-figure-caption": "^2.0.2",
-    "@supabase/supabase-js": "^2.106.2",
     "astro": "^4.16.0",
     "astro-expressive-code": "^0.35.3",
     "class-variance-authority": "^0.7.0",
